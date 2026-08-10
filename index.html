@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرئيسية - أنا مسلم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0f5132;
+            --secondary-color: #d4af37;
+            --bg-color: #f8f9fa;
+            --white: #ffffff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; user-select: none; }
+        body { background-color: #e0e0e0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .phone-frame {
+            width: 360px; height: 740px; background-color: var(--bg-color);
+            border-radius: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            border: 8px solid #1a1a1a; position: relative; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+        .notch {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 150px; height: 25px; background-color: #1a1a1a;
+            border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; z-index: 100;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #146c43);
+            color: white; padding: 40px 20px 20px; text-align: center;
+            border-bottom-left-radius: 25px; border-bottom-right-radius: 25px;
+        }
+        header h1 { font-size: 1.4rem; margin-bottom: 5px; }
+        header p { font-size: 0.8rem; opacity: 0.9; }
+        .content { flex: 1; padding: 20px; overflow-y: auto; }
+        .card { background: var(--white); border-radius: 15px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .verse-text { font-family: 'Amiri', serif; font-size: 1.2rem; line-height: 1.8; color: var(--primary-color); text-align: center; }
+        .tasbih-counter { font-size: 3rem; font-weight: bold; color: var(--primary-color); text-align: center; margin: 10px 0; }
+        .tasbih-btn {
+            width: 80px; height: 80px; border-radius: 50%; border: 4px solid var(--primary-color);
+            background: white; margin: 0 auto; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: var(--primary-color); cursor: pointer;
+        }
+        .tasbih-btn:active { transform: scale(0.95); background: #f0f0f0; }
+        .bottom-nav {
+            background: white; padding: 10px 0 20px; display: flex; justify-content: space-around;
+            border-top: 1px solid #eee;
+        }
+        .nav-item { color: #aaa; text-align: center; font-size: 0.75rem; text-decoration: none; width: 25%; }
+        .nav-item.active { color: var(--primary-color); }
+        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+        ::-webkit-scrollbar { width: 0px; }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="notch"></div>
+        <header>
+            <h1>أنا مسلم</h1>
+            <p id="date"></p>
+        </header>
+
+        <div class="content">
+            <div class="card">
+                <i class="fas fa-quran" style="color:var(--secondary-color); display:block; text-align:center; margin-bottom:10px;"></i>
+                <p class="verse-text" id="verse-text">...</p>
+            </div>
+
+            <div class="card" style="text-align: center;">
+                <h3>المسبحة</h3>
+                <div class="tasbih-counter" id="counter">0</div>
+                <div class="tasbih-btn" onclick="incrementCount()">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <small style="display:block; margin-top:10px; color:#888; cursor:pointer;" onclick="resetCount()">تصفير</small>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="index.html" class="nav-item active"><i class="fas fa-home"></i>الرئيسية</a>
+            <a href="quran.html" class="nav-item"><i class="fas fa-book-open"></i>القرآن</a>
+            <a href="dua.html" class="nav-item"><i class="fas fa-hands-praying"></i>الأدعية</a>
+            <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i>إعدادات</a>
+            <a href="prayer.html" class="nav-item"><i class="fas fa-cog"></i>الأذكار</a>
+            <a href="adhkar.html" class="nav-item"><i class="fas fa-cog"></i>الصلاة</a>
+            <a href="chat.html" class="nav-item"><i class="fas fa-cog"></i>شات العائله</a>
+        </div>
+
+    </div>
+
+    <script>
+        let count = 0;
+        function incrementCount() {
+            count++;
+            document.getElementById('counter').innerText = count;
+            if (navigator.vibrate) navigator.vibrate(20);
+        }
+        function resetCount() {
+            if(confirm('تصفير العداد؟')) { count = 0; document.getElementById('counter').innerText = 0; }
+        }
+        const verses = [
+            "إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا",
+            "وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا",
+            "فَاذْكُرُونِي أَذْكُرْكُمْ",
+            "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ"
+        ];
+        document.getElementById('verse-text').innerText = `" ${verses[Math.floor(Math.random() * verses.length)]} "`;
+        document.getElementById('date').innerText = new Date().toLocaleDateString('ar-EG');
+    </script>
+</body>
+</html>

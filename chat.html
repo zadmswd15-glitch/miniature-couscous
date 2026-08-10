@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دردشة العائلة - أنا مسلم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0f5132;
+            --secondary-color: #d4af37;
+            --bg-color: #f8f9fa;
+            --white: #ffffff;
+            --sent-color: #dcf8c6;
+            --received-color: #ffffff;
+            --google-blue: #4285F4;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background-color: #e0e0e0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .phone-frame { width: 360px; height: 740px; background-color: var(--bg-color); border-radius: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); border: 8px solid #1a1a1a; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 150px; height: 25px; background-color: #1a1a1a; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; z-index: 100; }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #146c43);
+            color: white; padding: 40px 20px 15px;
+            border-bottom-left-radius: 25px; border-bottom-right-radius: 25px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .back-btn { color: white; font-size: 1.2rem; text-decoration: none; padding: 5px 10px; cursor: pointer; }
+        .header-text { text-align: center; flex: 1; }
+        .header-text h1 { font-size: 1.1rem; margin-bottom: 3px; }
+        .header-text p { font-size: 0.7rem; opacity: 0.9; }
+        .header-actions { display: flex; gap: 8px; }
+        .header-btn {
+            width: 35px; height: 35px; border-radius: 50%; background: rgba(255,255,255,0.2);
+            border: none; color: white; font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        .screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+        .screen.active { display: flex; }
+        
+        /* شاشة الترحيب */
+        .welcome-screen { justify-content: center; align-items: center; padding: 30px; text-align: center; }
+        .welcome-icon { font-size: 4rem; color: var(--primary-color); margin-bottom: 20px; }
+        .welcome-screen h2 { color: var(--primary-color); margin-bottom: 10px; font-size: 1.4rem; }
+        .welcome-screen p { color: #888; margin-bottom: 30px; font-size: 0.9rem; line-height: 1.6; }
+        
+        .google-btn {
+            width: 100%; padding: 15px; background: var(--google-blue); color: white;
+            border: none; border-radius: 15px; font-size: 1rem; font-family: 'Tajawal', sans-serif;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px;
+            margin-bottom: 15px; transition: transform 0.2s;
+        }
+        .google-btn:active { transform: scale(0.98); }
+        .google-btn img { width: 22px; height: 22px; }
+        
+        .divider { display: flex; align-items: center; margin: 20px 0; color: #aaa; font-size: 0.85rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #ddd; }
+        .divider span { padding: 0 15px; }
+        
+        .id-login-btn {
+            width: 100%; padding: 15px; background: var(--white); color: var(--primary-color);
+            border: 2px solid var(--primary-color); border-radius: 15px; font-size: 1rem;
+            font-family: 'Tajawal', sans-serif; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; gap: 10px;
+        }
+        
+        /* شاشة القروبات */
+        .groups-screen { padding: 20px; overflow-y: auto; }
+        .user-info {
+            display: flex; align-items: center; gap: 12px; padding: 12px;
+            background: var(--white); border-radius: 12px; margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .user-avatar {
+            width: 40px; height: 40px; border-radius: 50%; background: var(--primary-color);
+            display: flex; align-items: center; justify-content: center; color: white;
+            font-weight: bold; font-size: 1.1rem;
+        }
+        .user-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .user-details { flex: 1; }
+        .user-name { font-weight: bold; font-size: 0.95rem; color: #333; }
+        .user-email { font-size: 0.75rem; color: #888; }
+        .logout-btn { color: #dc3545; cursor: pointer; font-size: 1.1rem; padding: 5px; }
+        
+        .section-title { font-size: 1rem; color: var(--primary-color); margin: 15px 0 10px; font-weight: bold; }
+        
+        .action-buttons { display: flex; gap: 10px; margin-bottom: 20px; }
+        .action-btn {
+            flex: 1; padding: 14px; border: none; border-radius: 15px;
+            font-size: 0.9rem; font-family: 'Tajawal', sans-serif; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: transform 0.2s;
+        }
+        .action-btn:active { transform: scale(0.97); }
+        .action-btn.primary { background: linear-gradient(135deg, var(--primary-color), #146c43); color: white; }
+        .action-btn.secondary { background: var(--white); color: var(--primary-color); border: 2px solid var(--primary-color); }
+        
+        .group-card {
+            background: var(--white); border-radius: 15px; padding: 15px;
+            margin-bottom: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 12px;
+            border: 2px solid transparent;
+        }
+        .group-card:hover { border-color: var(--primary-color); }
+        .group-icon {
+            width: 45px; height: 45px; background: linear-gradient(135deg, var(--primary-color), #146c43);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.2rem;
+        }
+        .group-info { flex: 1; }
+        .group-name { font-weight: bold; font-size: 0.95rem; color: #333; margin-bottom: 2px; }
+        .group-id { font-size: 0.75rem; color: var(--secondary-color); font-family: monospace; background: #f5f5f5; padding: 2px 8px; border-radius: 5px; display: inline-block; }
+        
+        .empty-groups { text-align: center; padding: 30px 20px; color: #aaa; }
+        .empty-groups i { font-size: 2.5rem; margin-bottom: 12px; color: var(--primary-color); opacity: 0.3; }
+        
+        /* مودال */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); display: none; align-items: center;
+            justify-content: center; z-index: 1000;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: white; border-radius: 20px; padding: 25px; width: 90%; max-width: 320px;
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .modal h3 { color: var(--primary-color); margin-bottom: 15px; text-align: center; font-size: 1.1rem; }
+        .modal input {
+            width: 100%; padding: 12px 15px; border: 2px solid #eee; border-radius: 12px;
+            font-size: 1rem; font-family: 'Tajawal', sans-serif; outline: none; margin-bottom: 12px;
+        }
+        .modal input:focus { border-color: var(--primary-color); }
+        .modal-buttons { display: flex; gap: 10px; }
+        .modal-btn {
+            flex: 1; padding: 12px; border: none; border-radius: 12px;
+            font-size: 0.95rem; font-family: 'Tajawal', sans-serif; cursor: pointer;
+        }
+        .modal-btn.primary { background: var(--primary-color); color: white; }
+        .modal-btn.secondary { background: #eee; color: #666; }
+        
+        .id-display {
+            background: #f0f7f4; border: 2px dashed var(--primary-color);
+            border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 15px;
+        }
+        .id-display .label { font-size: 0.8rem; color: #888; margin-bottom: 5px; }
+        .id-display .id-value { font-size: 1.3rem; font-weight: bold; color: var(--primary-color); font-family: monospace; letter-spacing: 2px; }
+        .copy-btn {
+            margin-top: 10px; padding: 8px 20px; background: var(--primary-color);
+            color: white; border: none; border-radius: 20px; font-size: 0.85rem;
+            cursor: pointer; font-family: 'Tajawal', sans-serif;
+        }
+        
+        /* شاشة الدردشة */
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .message { max-width: 80%; padding: 10px 14px; border-radius: 15px; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .message.sent { background-color: var(--sent-color); align-self: flex-start; border-bottom-right-radius: 5px; }
+        .message.received { background-color: var(--received-color); align-self: flex-end; border-bottom-left-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .message-sender { font-size: 0.7rem; color: var(--primary-color); font-weight: bold; margin-bottom: 2px; }
+        .message-text { font-size: 0.9rem; color: #333; line-height: 1.4; word-wrap: break-word; }
+        .message-time { font-size: 0.65rem; color: #999; margin-top: 4px; text-align: left; }
+        .system-message { text-align: center; color: #888; font-size: 0.75rem; padding: 5px; background: #f0f0f0; border-radius: 10px; margin: 5px 0; }
+        
+        .chat-input-area {
+            background: white; padding: 12px 15px; display: flex; align-items: center;
+            gap: 8px; border-top: 1px solid #eee;
+        }
+        .chat-input {
+            flex: 1; padding: 10px 14px; border: 2px solid #eee; border-radius: 25px;
+            font-size: 0.95rem; outline: none;
+        }
+        .chat-input:focus { border-color: var(--primary-color); }
+        .send-btn {
+            width: 42px; height: 42px; border-radius: 50%; border: none;
+            background: linear-gradient(135deg, var(--primary-color), #146c43);
+            color: white; font-size: 1rem; cursor: pointer;
+        }
+        
+        /* مودال الاتصال */
+        .call-options { display: flex; flex-direction: column; gap: 10px; }
+        .call-option {
+            display: flex; align-items: center; gap: 12px; padding: 14px;
+            background: #f8f9fa; border-radius: 12px; cursor: pointer;
+            text-decoration: none; color: #333; transition: background 0.2s;
+        }
+        .call-option:hover { background: #e9ecef; }
+        .call-option i { font-size: 1.3rem; width: 30px; text-align: center; }
+        .call-option.whatsapp i { color: #25D366; }
+        .call-option.zoom i { color: #2D8CFF; }
+        .call-option.google i { color: #EA4335; }
+        .call-option.phone i { color: var(--primary-color); }
+        
+        .bottom-nav { background: white; padding: 8px 0 18px; display: flex; justify-content: space-around; border-top: 1px solid #eee; }
+        .nav-item { color: #aaa; text-align: center; font-size: 0.7rem; text-decoration: none; width: 14%; }
+        .nav-item.active { color: var(--primary-color); }
+        .nav-item i { font-size: 1.2rem; display: block; margin-bottom: 3px; }
+        ::-webkit-scrollbar { width: 0px; }
+        
+        .toast {
+            position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+            background: #333; color: white; padding: 12px 25px; border-radius: 25px;
+            font-size: 0.9rem; z-index: 2000; display: none;
+        }
+        .toast.show { display: block; animation: toastIn 0.3s ease; }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        
+        .loading-spinner { text-align: center; padding: 20px; color: var(--primary-color); }
+        .loading-spinner i { font-size: 1.5rem; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="notch"></div>
+        
+        <header>
+            <div class="back-btn" id="backBtn" onclick="goBack()" style="visibility: hidden;">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            <div class="header-text">
+                <h1 id="headerTitle"><i class="fas fa-users"></i> دردشة العائلة</h1>
+                <p id="headerSubtitle">سجل دخول للبدء</p>
+            </div>
+            <div class="header-actions" id="headerActions" style="visibility: hidden;">
+                <button class="header-btn" onclick="showCallModal()" title="اتصال">
+                    <i class="fas fa-phone"></i>
+                </button>
+                <button class="header-btn" onclick="showGroupInfo()" title="معلومات القروب">
+                    <i class="fas fa-info-circle"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- شاشة 1: الترحيب وتسجيل الدخول -->
+        <div class="screen active" id="welcomeScreen">
+            <div class="welcome-screen">
+                <div class="welcome-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h2>دردشة العائلة</h2>
+                <p>تواصل مع عائلتك في قروبات خاصة<br>سجل دخول للبدء</p>
+                
+                <button class="google-btn" onclick="signInWithGoogle()">
+                    <svg width="22" height="22" viewBox="0 0 24 24">
+                        <path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="#fff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    تسجيل الدخول بجوجل
+                </button>
+                
+                <div class="divider"><span>أو</span></div>
+                
+                <button class="id-login-btn" onclick="showJoinModal()">
+                    <i class="fas fa-key"></i> الانضمام بـ ID
+                </button>
+            </div>
+        </div>
+
+        <!-- شاشة 2: قائمة القروبات -->
+        <div class="screen" id="groupsScreen">
+            <div class="groups-screen">
+                <div class="user-info" id="userInfo">
+                    <div class="user-avatar" id="userAvatar">?</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">المستخدم</div>
+                        <div class="user-email" id="userEmail">email@example.com</div>
+                    </div>
+                    <div class="logout-btn" onclick="signOut()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn primary" onclick="showCreateModal()">
+                        <i class="fas fa-plus-circle"></i> إنشاء قروب
+                    </button>
+                    <button class="action-btn secondary" onclick="showJoinModal()">
+                        <i class="fas fa-sign-in-alt"></i> انضمام بـ ID
+                    </button>
+                </div>
+                
+                <div class="section-title">القروبات المتاحة</div>
+                <div id="groupsList">
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner"></i>
+                        <p style="margin-top:10px">جاري التحميل...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة 3: الدردشة -->
+        <div class="screen" id="chatScreen">
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="messageInput" placeholder="اكتب رسالتك..." maxlength="500">
+                <button class="send-btn" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="index.html" class="nav-item"><i class="fas fa-home"></i>الرئيسية</a>
+            <a href="quran.html" class="nav-item"><i class="fas fa-book-open"></i>القرآن</a>
+            <a href="dua.html" class="nav-item"><i class="fas fa-hands-praying"></i>الأدعية</a>
+            <a href="chat.html" class="nav-item active"><i class="fas fa-comments"></i>الدردشة</a>
+            <a href="prayer.html" class="nav-item"><i class="fas fa-mosque"></i>الصلاة</a>
+            <a href="adhkar.html" class="nav-item"><i class="fas fa-pray"></i>الأذكار</a>
+            <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i>إعدادات</a>
+        </div>
+    </div>
+
+    <!-- مودال إنشاء قروب -->
+    <div class="modal-overlay" id="createModal">
+        <div class="modal">
+            <h3><i class="fas fa-plus-circle"></i> إنشاء قروب جديد</h3>
+            <input type="text" id="groupNameInput" placeholder="اسم القروب (مثال: عائلة أحمد)" maxlength="30">
+            <div class="modal-buttons">
+                <button class="modal-btn primary" onclick="createGroup()">إنشاء</button>
+                <button class="modal-btn secondary" onclick="hideModal('createModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال الانضمام بـ ID -->
+    <div class="modal-overlay" id="joinModal">
+        <div class="modal">
+            <h3><i class="fas fa-sign-in-alt"></i> الانضمام بـ ID</h3>
+            <p style="color: #888; font-size: 0.85rem; margin-bottom: 15px; text-align: center;">
+                اطلب الـ ID من صاحب القروب
+            </p>
+            <input type="text" id="joinIdInput" placeholder="أدخل ID القروب" maxlength="20" style="text-align: center; font-family: monospace;">
+            <div class="modal-buttons">
+                <button class="modal-btn primary" onclick="joinById()">انضمام</button>
+                <button class="modal-btn secondary" onclick="hideModal('joinModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال معلومات القروب -->
+    <div class="modal-overlay" id="infoModal">
+        <div class="modal">
+            <h3><i class="fas fa-info-circle"></i> معلومات القروب</h3>
+            <div class="id-display">
+                <div class="label">ID القروب - شاركه مع عائلتك</div>
+                <div class="id-value" id="groupIdDisplay">------</div>
+                <button class="copy-btn" onclick="copyGroupId()">
+                    <i class="fas fa-copy"></i> نسخ الـ ID
+                </button>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" onclick="hideModal('infoModal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال الاتصال -->
+    <div class="modal-overlay" id="callModal">
+        <div class="modal">
+            <h3><i class="fas fa-phone"></i> اتصال العائلة</h3>
+            <div class="call-options">
+                <a href="https://wa.me/" target="_blank" class="call-option whatsapp">
+                    <i class="fab fa-whatsapp"></i>
+                    <div>
+                        <strong>واتساب</strong>
+                        <div style="font-size: 0.8rem; color: #888;">مكالمة صوتية/فيديو</div>
+                    </div>
+                </a>
+                <a href="https://zoom.us/" target="_blank" class="call-option zoom">
+                    <i class="fas fa-video"></i>
+                    <div>
+                        <strong>Zoom</strong>
+                        <div style="font-size: 0.8rem; color: #888;">اجتماع فيديو</div>
+                    </div>
+                </a>
+                <a href="https://meet.google.com/" target="_blank" class="call-option google">
+                    <i class="fas fa-video"></i>
+                    <div>
+                        <strong>Google Meet</strong>
+                        <div style="font-size: 0.8rem; color: #888;">اجتماع فيديو مجاني</div>
+                    </div>
+                </a>
+            </div>
+            <div class="modal-buttons" style="margin-top: 15px;">
+                <button class="modal-btn secondary" onclick="hideModal('callModal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        // ============================================
+        // مفاتيح Firebase
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyBeA9YutIsiv3VP-iRp6Ki5t7w5wm1LqNs",
+            authDomain: "family-chat-c8612.firebaseapp.com",
+            databaseURL: "https://family-chat-c8612-default-rtdb.firebaseio.com",
+            projectId: "family-chat-c8612",
+            storageBucket: "family-chat-c8612.firebasestorage.app",
+            messagingSenderId: "866373525781",
+            appId: "1:866373525781:web:ed40f39fd435912271c91c",
+            measurementId: "G-RMQTWVEDKV"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+
+        // المتغيرات العامة
+        let currentUser = null;
+        let currentGroup = null;
+        let currentGroupId = null;
+        let messagesRef = null;
+        let currentScreen = 'welcome';
+
+        // ============================================
+        // تسجيل الدخول بجوجل
+        // ============================================
+        function signInWithGoogle() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            
+            auth.signInWithPopup(provider).then((result) => {
+                const user = result.user;
+                showToast('✅ تم تسجيل الدخول بنجاح');
+                showGroupsScreen(user);
+            }).catch((error) => {
+                console.error('خطأ في تسجيل الدخول:', error);
+                showToast('❌ فشل تسجيل الدخول');
+            });
+        }
+
+        function signOut() {
+            auth.signOut().then(() => {
+                showScreen('welcome');
+                document.getElementById('headerTitle').innerHTML = '<i class="fas fa-users"></i> دردشة العائلة';
+                document.getElementById('headerSubtitle').textContent = 'سجل دخول للبدء';
+                showToast('تم تسجيل الخروج');
+            });
+        }
+
+        // التحقق من حالة تسجيل الدخول
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                showGroupsScreen(user);
+            } else {
+                showScreen('welcome');
+            }
+        });
+
+        function showGroupsScreen(user) {
+            currentUser = user;
+            
+            // تحديث معلومات المستخدم
+            document.getElementById('userName').textContent = user.displayName || 'مستخدم';
+            document.getElementById('userEmail').textContent = user.email || '';
+            
+            const avatar = document.getElementById('userAvatar');
+            if (user.photoURL) {
+                avatar.innerHTML = `<img src="${user.photoURL}" alt="avatar">`;
+            } else {
+                avatar.textContent = (user.displayName || 'م')[0];
+            }
+            
+            document.getElementById('headerTitle').innerHTML = '<i class="fas fa-users"></i> القروبات';
+            document.getElementById('headerSubtitle').textContent = 'اختر قروب عائلتك';
+            
+            showScreen('groups');
+            loadGroups();
+        }
+
+        // ============================================
+        // التنقل بين الشاشات
+        // ============================================
+        function showScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenName + 'Screen').classList.add('active');
+            currentScreen = screenName;
+            
+            const backBtn = document.getElementById('backBtn');
+            const headerActions = document.getElementById('headerActions');
+            
+            backBtn.style.visibility = screenName === 'welcome' ? 'hidden' : 'visible';
+            headerActions.style.visibility = screenName === 'chat' ? 'visible' : 'hidden';
+        }
+
+        function goBack() {
+            if (currentScreen === 'chat') {
+                showScreen('groups');
+                document.getElementById('headerTitle').innerHTML = '<i class="fas fa-users"></i> القروبات';
+                document.getElementById('headerSubtitle').textContent = 'اختر قروب عائلتك';
+            } else if (currentScreen === 'groups') {
+                showScreen('welcome');
+                document.getElementById('headerTitle').innerHTML = '<i class="fas fa-users"></i> دردشة العائلة';
+                document.getElementById('headerSubtitle').textContent = 'سجل دخول للبدء';
+            }
+        }
+
+        // ============================================
+        // المودالات
+        // ============================================
+        function showCreateModal() {
+            document.getElementById('createModal').classList.add('active');
+            document.getElementById('groupNameInput').value = '';
+            document.getElementById('groupNameInput').focus();
+        }
+
+        function showJoinModal() {
+            document.getElementById('joinModal').classList.add('active');
+            document.getElementById('joinIdInput').value = '';
+            document.getElementById('joinIdInput').focus();
+        }
+
+        function showGroupInfo() {
+            document.getElementById('groupIdDisplay').textContent = currentGroupId;
+            document.getElementById('infoModal').classList.add('active');
+        }
+
+        function showCallModal() {
+            document.getElementById('callModal').classList.add('active');
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function copyGroupId() {
+            navigator.clipboard.writeText(currentGroupId).then(() => {
+                showToast('✅ تم نسخ الـ ID');
+            }).catch(() => {
+                showToast('❌ فشل النسخ');
+            });
+        }
+
+        // ============================================
+        // توليد ID فريد
+        // ============================================
+        function generateGroupId() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let id = '';
+            for (let i = 0; i < 6; i++) {
+                id += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return id;
+        }
+
+        // ============================================
+        // إدارة القروبات
+        // ============================================
+        function createGroup() {
+            const nameInput = document.getElementById('groupNameInput');
+            const name = nameInput.value.trim();
+
+            if (name === '') {
+                nameInput.style.borderColor = '#dc3545';
+                return;
+            }
+
+            const groupId = generateGroupId();
+            const groupsRef = database.ref('family-chat/groups');
+            
+            groupsRef.child(groupId).set({
+                name: name,
+                groupId: groupId,
+                createdAt: firebase.database.ServerValue.TIMESTAMP,
+                createdBy: currentUser.uid,
+                creatorName: currentUser.displayName || 'مستخدم'
+            }).then(() => {
+                hideModal('createModal');
+                loadGroups();
+                showToast('✅ تم إنشاء القروب بنجاح');
+                
+                setTimeout(() => {
+                    currentGroupId = groupId;
+                    showGroupInfo();
+                }, 500);
+            });
+        }
+
+        function joinById() {
+            const idInput = document.getElementById('joinIdInput');
+            const id = idInput.value.trim().toUpperCase();
+
+            if (id === '') {
+                idInput.style.borderColor = '#dc3545';
+                return;
+            }
+
+            const groupRef = database.ref(`family-chat/groups/${id}`);
+            
+            groupRef.once('value').then((snapshot) => {
+                if (snapshot.exists()) {
+                    const group = snapshot.val();
+                    hideModal('joinModal');
+                    selectGroup(id, group.name);
+                    showToast('✅ تم العثور على القروب');
+                } else {
+                    showToast('❌ لم يتم العثور على قروب بهذا الـ ID');
+                    idInput.style.borderColor = '#dc3545';
+                }
+            });
+        }
+
+        function loadGroups() {
+            const groupsRef = database.ref('family-chat/groups');
+            
+            groupsRef.on('value', (snapshot) => {
+                const groups = snapshot.val();
+                const groupsList = document.getElementById('groupsList');
+                
+                if (!groups) {
+                    groupsList.innerHTML = `
+                        <div class="empty-groups">
+                            <i class="fas fa-users"></i>
+                            <p>لا توجد قروبات بعد<br>أنشئ قروب لعائلتك!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '';
+                Object.keys(groups).forEach(groupId => {
+                    const group = groups[groupId];
+                    html += `
+                        <div class="group-card" onclick="selectGroup('${groupId}', '${group.name}')">
+                            <div class="group-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="group-info">
+                                <div class="group-name">${group.name}</div>
+                                <div class="group-id">ID: ${groupId}</div>
+                            </div>
+                            <div style="color: #ccc;">
+                                <i class="fas fa-chevron-left"></i>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                groupsList.innerHTML = html;
+            });
+        }
+
+        function selectGroup(groupId, groupName) {
+            currentGroup = groupName;
+            currentGroupId = groupId;
+            
+            document.getElementById('headerTitle').textContent = groupName;
+            document.getElementById('headerSubtitle').textContent = `ID: ${groupId}`;
+            
+            // الدخول مباشرة للدردشة (لأن المستخدم مسجل بجوجل)
+            joinChat();
+        }
+
+        // ============================================
+        // الدردشة
+        // ============================================
+        function joinChat() {
+            const userName = currentUser.displayName || 'مستخدم';
+            messagesRef = database.ref(`family-chat/groups/${currentGroupId}/messages`);
+            
+            showScreen('chat');
+            
+            addSystemMessage(`${userName} انضم إلى ${currentGroup} 🎉`);
+            document.getElementById('messageInput').focus();
+            
+            messagesRef.limitToLast(50).on('child_added', (snapshot) => {
+                const msg = snapshot.val();
+                displayMessage(msg);
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+
+            if (text === '' || !currentUser) return;
+
+            messagesRef.push({
+                sender: currentUser.displayName || 'مستخدم',
+                text: text,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+
+            input.value = '';
+            input.focus();
+        }
+
+        function displayMessage(msg) {
+            const container = document.getElementById('chatMessages');
+            const isMine = msg.sender === (currentUser?.displayName || 'مستخدم');
+            const time = new Date(msg.timestamp).toLocaleTimeString('ar-EG', {
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${isMine ? 'sent' : 'received'}`;
+            msgDiv.innerHTML = `
+                ${!isMine ? `<div class="message-sender">${msg.sender}</div>` : ''}
+                <div class="message-text">${escapeHtml(msg.text)}</div>
+                <div class="message-time">${time}</div>
+            `;
+
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addSystemMessage(text) {
+            const container = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'system-message';
+            msgDiv.textContent = text;
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // أحداث Enter
+        document.getElementById('messageInput').addEventListener('keyup', e => {
+            if (e.key === 'Enter') sendMessage();
+        });
+        document.getElementById('groupNameInput').addEventListener('keyup', e => {
+            if (e.key === 'Enter') createGroup();
+        });
+        document.getElementById('joinIdInput').addEventListener('keyup', e => {
+            if (e.key === 'Enter') joinById();
+        });
+
+        // إغلاق المودال عند الضغط خارجه
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

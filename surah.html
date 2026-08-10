@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قراءة السورة - أنا مسلم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0f5132;
+            --secondary-color: #d4af37;
+            --bg-color: #f8f9fa;
+            --white: #ffffff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background-color: #e0e0e0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .phone-frame { width: 360px; height: 740px; background-color: var(--bg-color); border-radius: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); border: 8px solid #1a1a1a; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 150px; height: 25px; background-color: #1a1a1a; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; z-index: 100; }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #146c43);
+            color: white; padding: 40px 20px 20px;
+            border-bottom-left-radius: 25px; border-bottom-right-radius: 25px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .back-btn { color: white; font-size: 1.2rem; text-decoration: none; padding: 5px 10px; }
+        .header-text { text-align: center; flex: 1; }
+        .header-text h1 { font-size: 1.3rem; margin-bottom: 3px; }
+        .header-text p { font-size: 0.75rem; opacity: 0.9; }
+
+        .content { flex: 1; padding: 20px; overflow-y: auto; }
+        
+        .loading { text-align: center; padding: 40px; color: var(--primary-color); }
+        .loading i { font-size: 2rem; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+        .basmala {
+            text-align: center; font-family: 'Amiri', serif; font-size: 1.3rem;
+            color: var(--primary-color); margin-bottom: 20px; padding: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        .ayah-container {
+            background: var(--white); border-radius: 15px; padding: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            font-family: 'Amiri', serif; font-size: 1.4rem; line-height: 2.2;
+            color: #222; text-align: center; margin-bottom: 20px;
+        }
+        .ayah-number {
+            display: inline-block; width: 30px; height: 30px; line-height: 30px;
+            border: 2px solid var(--secondary-color); border-radius: 50%;
+            font-size: 0.8rem; color: var(--secondary-color); margin: 0 5px;
+            font-family: 'Tajawal', sans-serif; vertical-align: middle;
+        }
+
+        .reciter-selector {
+            background: var(--white); border-radius: 15px; padding: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 15px;
+        }
+        .reciter-label { font-size: 0.85rem; color: #888; margin-bottom: 8px; display: block; }
+        .reciter-select {
+            width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 10px;
+            font-family: 'Tajawal', sans-serif; font-size: 1rem; color: var(--primary-color);
+            background: #fafafa; outline: none; cursor: pointer;
+        }
+
+        /* مشغل الصوت */
+        .audio-player {
+            background: var(--white); border-radius: 15px; padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align: center;
+        }
+        .current-reciter { color: var(--primary-color); font-weight: bold; font-size: 1rem; margin-bottom: 15px; }
+        
+        .play-btn {
+            width: 70px; height: 70px; border-radius: 50%; border: none;
+            background: linear-gradient(135deg, var(--primary-color), #146c43);
+            color: white; font-size: 1.5rem; cursor: pointer;
+            margin: 0 auto; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 15px rgba(15, 81, 50, 0.4);
+        }
+        .play-btn:active { transform: scale(0.95); }
+        
+        /* ⭐ أزرار السرعة الجديدة */
+        .speed-control {
+            margin-top: 18px; padding-top: 15px; border-top: 1px solid #eee;
+        }
+        .speed-label {
+            font-size: 0.85rem; color: #888; margin-bottom: 10px;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .speed-buttons {
+            display: flex; justify-content: center; gap: 8px;
+        }
+        .speed-btn {
+            padding: 8px 14px; border: 2px solid #eee; border-radius: 20px;
+            background: #fafafa; color: #666; font-size: 0.85rem;
+            font-family: 'Tajawal', sans-serif; cursor: pointer;
+            transition: all 0.3s; font-weight: bold;
+        }
+        .speed-btn:hover { border-color: var(--primary-color); }
+        .speed-btn.active {
+            background: var(--primary-color); color: white; border-color: var(--primary-color);
+        }
+        /* ⭐ نهاية أزرار السرعة */
+        
+        .progress-container {
+            margin-top: 20px; width: 100%; height: 6px;
+            background: #eee; border-radius: 3px; cursor: pointer;
+        }
+        .progress-bar {
+            height: 100%; width: 0%; background: var(--secondary-color);
+            border-radius: 3px;
+        }
+        
+        .time-info {
+            display: flex; justify-content: space-between;
+            font-size: 0.8rem; color: #888; margin-top: 8px;
+        }
+
+        .error-msg { text-align: center; padding: 40px; color: #dc3545; font-size: 1.1rem; }
+
+        .bottom-nav { background: white; padding: 10px 0 20px; display: flex; justify-content: space-around; border-top: 1px solid #eee; }
+        .nav-item { color: #aaa; text-align: center; font-size: 0.75rem; text-decoration: none; width: 25%; }
+        .nav-item.active { color: var(--primary-color); }
+        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+        ::-webkit-scrollbar { width: 0px; }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="notch"></div>
+        <header>
+            <a href="quran.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+            <div class="header-text">
+                <h1 id="surah-name">جاري التحميل...</h1>
+                <p id="surah-info"></p>
+            </div>
+            <div style="width: 30px;"></div>
+        </header>
+
+        <div class="content" id="surah-content">
+            <div class="loading">
+                <i class="fas fa-spinner"></i>
+                <p style="margin-top:10px">جاري تحميل السورة...</p>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="index.html" class="nav-item"><i class="fas fa-home"></i>الرئيسية</a>
+            <a href="quran.html" class="nav-item active"><i class="fas fa-book-open"></i>القرآن</a>
+            <a href="dua.html" class="nav-item"><i class="fas fa-hands-praying"></i>الأدعية</a>
+            <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i>إعدادات</a>
+        </div>
+    </div>
+
+    <audio id="audio-player" preload="metadata"></audio>
+
+    <script>
+        const reciters = [
+            { code: "ar.alafasy", name: "مشاري راشد العفاسي" },
+            { code: "ar.abdulbasitmurattal", name: "عبد الباسط عبد الصمد" },
+            { code: "ar.husary", name: "محمود خليل الحصري" },
+            { code: "ar.minshawi", name: "محمد صديق المنشاوي" },
+            { code: "ar.sudais", name: "عبد الرحمن السديس" },
+            { code: "ar.shuraym", name: "سعود الشريم" },
+            { code: "ar.mahermuaiqly", name: "ماهر المعيقلي" },
+            { code: "ar.hudhaify", name: "علي الحذيفي" },
+            { code: "ar.ahmedajamy", name: "أحمد العجمي" },
+            { code: "ar.hanirifai", name: "هاني الرفاعي" }
+        ];
+
+        let currentReciterIndex = 0;
+        let currentSpeed = 1; // ⭐ السرعة الحالية
+        const params = new URLSearchParams(window.location.search);
+        const surahId = parseInt(params.get('id'));
+        const contentDiv = document.getElementById('surah-content');
+        const audio = document.getElementById('audio-player');
+
+        async function loadSurah() {
+            try {
+                const response = await fetch(`https://api.alquran.cloud/v1/surah/${surahId}`);
+                const data = await response.json();
+                const surah = data.data;
+
+                document.getElementById('surah-name').innerText = "سورة " + surah.name;
+                document.getElementById('surah-info').innerText = 
+                    `${surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} - ${surah.numberOfAyahs} آية`;
+                document.title = "سورة " + surah.name + " - أنا مسلم";
+
+                let html = '<div class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
+                html += '<div class="ayah-container">';
+                
+                surah.ayahs.forEach((ayah, index) => {
+                    let text = ayah.text;
+                    if (index === 0 && text.startsWith('بِسْمِ اللَّهِ')) {
+                        text = text.replace('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ', '');
+                    }
+                    html += `${text} <span class="ayah-number">${ayah.numberInSurah}</span> `;
+                });
+                
+                html += '</div>';
+
+                html += `
+                    <div class="reciter-selector">
+                        <label class="reciter-label">
+                            <i class="fas fa-microphone-alt"></i> اختر القارئ
+                        </label>
+                        <select class="reciter-select" id="reciterSelect" onchange="changeReciter()">
+                `;
+                
+                reciters.forEach((reciter, index) => {
+                    html += `<option value="${index}" ${index === 0 ? 'selected' : ''}>${reciter.name}</option>`;
+                });
+                
+                html += `</select></div>`;
+
+                html += `
+                    <div class="audio-player">
+                        <div class="current-reciter" id="currentReciterName">
+                            <i class="fas fa-microphone"></i> ${reciters[0].name}
+                        </div>
+                        <button class="play-btn" id="playBtn" onclick="togglePlay()">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <div class="progress-container" id="progressContainer" onclick="seek(event)">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                        <div class="time-info">
+                            <span id="currentTime">0:00</span>
+                            <span id="duration">0:00</span>
+                        </div>
+                        
+                        <!-- ⭐ أزرار التحكم في السرعة -->
+                        <div class="speed-control">
+                            <div class="speed-label">
+                                <i class="fas fa-tachometer-alt"></i> سرعة التلاوة
+                            </div>
+                            <div class="speed-buttons">
+                                <button class="speed-btn" onclick="setSpeed(0.5, this)">0.5x</button>
+                                <button class="speed-btn active" onclick="setSpeed(1, this)">1x</button>
+                                <button class="speed-btn" onclick="setSpeed(1.25, this)">1.25x</button>
+                                <button class="speed-btn" onclick="setSpeed(1.5, this)">1.5x</button>
+                                <button class="speed-btn" onclick="setSpeed(2, this)">2x</button>
+                            </div>
+                        </div>
+                        <!-- ⭐ نهاية أزرار السرعة -->
+                    </div>
+                `;
+
+                contentDiv.innerHTML = html;
+                loadAudio();
+                
+            } catch (error) {
+                contentDiv.innerHTML = `
+                    <div class="error-msg">
+                        <i class="fas fa-exclamation-triangle" style="font-size:2rem; margin-bottom:10px;"></i>
+                        <p>خطأ في تحميل السورة</p>
+                        <a href="quran.html" style="color:var(--primary-color)">العودة للقائمة</a>
+                    </div>
+                `;
+            }
+        }
+
+        function loadAudio() {
+            const reciter = reciters[currentReciterIndex];
+            audio.src = `https://cdn.islamic.network/quran/audio-surah/128/${reciter.code}/${surahId}.mp3`;
+            audio.load();
+            audio.playbackRate = currentSpeed; // ⭐ تطبيق السرعة المحفوظة
+            document.getElementById('currentReciterName').innerHTML = 
+                `<i class="fas fa-microphone"></i> ${reciter.name}`;
+        }
+
+        // ⭐ دالة تغيير السرعة
+        function setSpeed(speed, btn) {
+            currentSpeed = speed;
+            audio.playbackRate = speed;
+            
+            // تحديث الزر النشط
+            document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            // اهتزاز بسيط
+            if (navigator.vibrate) navigator.vibrate(20);
+        }
+        // ⭐ نهاية دالة السرعة
+
+        function changeReciter() {
+            const wasPlaying = !audio.paused;
+            currentReciterIndex = parseInt(document.getElementById('reciterSelect').value);
+            loadAudio();
+            if (wasPlaying) setTimeout(() => togglePlay(), 300);
+        }
+
+        function togglePlay() {
+            const btn = document.getElementById('playBtn');
+            if (audio.paused) {
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                audio.playbackRate = currentSpeed; // ⭐ التأكد من السرعة
+                audio.play().then(() => {
+                    btn.innerHTML = '<i class="fas fa-pause"></i>';
+                }).catch(() => {
+                    btn.innerHTML = '<i class="fas fa-play"></i>';
+                });
+            } else {
+                audio.pause();
+                btn.innerHTML = '<i class="fas fa-play"></i>';
+            }
+        }
+
+        audio.addEventListener('playing', () => {
+            const btn = document.getElementById('playBtn');
+            if(btn) btn.innerHTML = '<i class="fas fa-pause"></i>';
+        });
+        audio.addEventListener('pause', () => {
+            const btn = document.getElementById('playBtn');
+            if(btn) btn.innerHTML = '<i class="fas fa-play"></i>';
+        });
+        audio.addEventListener('loadedmetadata', () => {
+            const el = document.getElementById('duration');
+            if(el) el.textContent = formatTime(audio.duration);
+        });
+        audio.addEventListener('timeupdate', () => {
+            const bar = document.getElementById('progressBar');
+            const cur = document.getElementById('currentTime');
+            if(bar && cur) {
+                bar.style.width = ((audio.currentTime / audio.duration) * 100) + '%';
+                cur.textContent = formatTime(audio.currentTime);
+            }
+        });
+        audio.addEventListener('ended', () => {
+            const btn = document.getElementById('playBtn');
+            if(btn) btn.innerHTML = '<i class="fas fa-redo"></i>';
+            const bar = document.getElementById('progressBar');
+            if(bar) bar.style.width = '0%';
+        });
+
+        function seek(e) {
+            const rect = document.getElementById('progressContainer').getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            audio.currentTime = percent * audio.duration;
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${m}:${s.toString().padStart(2, '0')}`;
+        }
+
+        loadSurah();
+    </script>
+</body>
+</html>
